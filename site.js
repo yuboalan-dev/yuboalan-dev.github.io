@@ -391,27 +391,87 @@
     });
   }
 
-  /* ---------- 代表作 ---------- */
+  /* ---------- 代表作 ----------
+     由上而下：分區標籤 → 故事（content.js 的 story）→ 其他代表作（works）→ 文章（writing）→ 海報與圖像（gallery）。
+     story.style 是 "poster" 時，故事區就畫成原本的代表作卡片（整張海報縮圖）；"story" 時畫成一步一步的圖文。
+     story.work 指到的那筆代表作，數字與連結接在故事後面，不在「其他代表作」重複。 */
+  function src(p) { return "/" + esc(String(p || "").replace(/^\//, "")); }
+  function figure(img, cls) {
+    if (!img || !img.src) return "";
+    return '<figure class="' + cls + '"><a href="' + src(img.src) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + src(img.src) +
+      '" alt="' + esc(t(img.alt, L)) + '"></a>' + (t(img.caption, L) ? "<figcaption>" + esc(t(img.caption, L)) + "</figcaption>" : "") + "</figure>";
+  }
+  function paras(x) { return String(t(x, L) || "").split(/\n\s*\n/).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join(""); }
+  function workLinks(w) {
+    var links = (w.links || []).filter(function (l) { return l.url; }).map(function (l) {
+      return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(t(l.label, L)) + "</a>";
+    }).join("");
+    return links ? '<div class="proof">' + links + "</div>" : "";
+  }
+  function workStats(w) {
+    /* 數字（content.js 的 stats）：捲到時從 0 累加；沒有動畫時直接顯示 */
+    return w.stats && w.stats.length ? '<dl class="work-stats">' + w.stats.map(function (st) {
+      return '<div><dt><span class="count" data-count-to="' + esc(st.num) + '">' + esc(Number(st.num).toLocaleString("en-US")) + "</span><small>" + esc(t(st.unit, L)) + "</small></dt><dd>" + esc(t(st.label, L)) + "</dd></div>";
+    }).join("") + "</dl>" : "";
+  }
+  function workCard(w) {
+    var steps = (w.steps || []).map(function (s) { return "<li>" + esc(t(s, L)) + "</li>"; }).join("");
+    return '<article class="work" data-reveal data-line="' + lineOf(w) + '"><div><h3>' + dot(w, true) + esc(t(w.title, L)) + '</h3><p class="desc">' + esc(t(w.text, L)) + "</p>" +
+      workStats(w) + workLinks(w) +
+      /* 作品圖（content.js 的 image）：縮圖，點開看原圖 */
+      (w.image && w.image.src ? '<a class="work-img" href="' + src(w.image.src) + '" target="_blank" rel="noopener"><img loading="lazy" src="' +
+        src(w.image.src) + '" alt="' + esc(t(w.image.alt, L)) + '"><span>' + esc(t(w.image.caption, L)) + "</span></a>" : "") + "</div>" +
+      (steps ? '<ol class="steps">' + steps + "</ol>" : "") + "</article>";
+  }
+  function storyHTML(st, w) {
+    var ch = U.visible(st.chapters, "web");
+    return '<article class="story" data-line="' + lineOf(st) + '">' +
+      '<header class="story-head" data-reveal><h3>' + esc(t(st.title, L)) + "</h3>" +
+        (t(st.sub, L) ? '<p class="story-sub">' + esc(t(st.sub, L)) + "</p>" : "") + "</header>" +
+      figure(st.hero, "story-hero") +
+      (t(st.lead, L) ? '<div class="story-lead" data-reveal>' + paras(st.lead) + "</div>" : "") +
+      '<ol class="story-chapters">' + ch.map(function (c, i) {
+        return '<li class="chapter' + (c.image && c.image.src ? " has-img" : "") + '" data-reveal><div class="chapter-text"><h4><span class="chapter-n">' +
+          String(i + 1).padStart(2, "0") + "</span>" + esc(t(c.heading, L)) + "</h4>" + paras(c.text) + "</div>" + figure(c.image, "chapter-img") + "</li>";
+      }).join("") + "</ol>" +
+      (t(st.quote, L) ? '<blockquote class="story-quote" data-reveal>' + esc(t(st.quote, L)) + "</blockquote>" : "") +
+      (w ? '<div class="story-foot" data-reveal>' + workStats(w) + workLinks(w) + "</div>" : "") +
+      "</article>";
+  }
   function renderWork() {
     var title = tx("代表作", "Selected Work");
     setTitle(title);
-    var inner = '<div class="works">' + U.visible(S.works, "web").map(function (w) {
-      var links = (w.links || []).filter(function (l) { return l.url; }).map(function (l) {
-        return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(t(l.label, L)) + "</a>";
-      }).join("");
-      var steps = (w.steps || []).map(function (s) { return "<li>" + esc(t(s, L)) + "</li>"; }).join("");
-      return '<article class="work" data-reveal data-line="' + lineOf(w) + '"><div><h3>' + dot(w, true) + esc(t(w.title, L)) + '</h3><p class="desc">' + esc(t(w.text, L)) + "</p>" +
-        /* 數字（content.js 的 stats）：捲到時從 0 累加；沒有動畫時直接顯示 */
-        (w.stats && w.stats.length ? '<dl class="work-stats">' + w.stats.map(function (st) {
-          return '<div><dt><span class="count" data-count-to="' + esc(st.num) + '">' + esc(Number(st.num).toLocaleString("en-US")) + "</span><small>" + esc(t(st.unit, L)) + "</small></dt><dd>" + esc(t(st.label, L)) + "</dd></div>";
-        }).join("") + "</dl>" : "") +
-        (links ? '<div class="proof">' + links + "</div>" : "") +
-        /* 作品圖（content.js 的 image）：縮圖，點開看原圖 */
-        (w.image && w.image.src ? '<a class="work-img" href="/' + esc(String(w.image.src).replace(/^\//, "")) + '" target="_blank" rel="noopener"><img loading="lazy" src="/' +
-          esc(String(w.image.src).replace(/^\//, "")) + '" alt="' + esc(t(w.image.alt, L)) + '"><span>' + esc(t(w.image.caption, L)) + "</span></a>" : "") + "</div>" +
-        (steps ? '<ol class="steps">' + steps + "</ol>" : "") + "</article>";
-    }).join("") + "</div>";
-    main.innerHTML = block("works", title, inner);
+    var st = S.story && S.story.show !== false ? S.story : null;
+    var works = U.visible(S.works, "web");
+    var linked = st ? works.filter(function (w) { return t(w.title, "zh") === st.work; })[0] : null;
+    var others = works.filter(function (w) { return w !== linked; });
+    var writing = U.visible(S.writing, "web"), gallery = U.visible(S.gallery, "web");
+    var parts = [];
+    if (st) parts.push({ id: "story", zh: "故事", en: "Story",
+      html: st.style === "poster" ? '<div class="works">' + workCard(linked || {}) + "</div>" : storyHTML(st, linked) });
+    if (others.length) parts.push({ id: "projects", zh: st ? "其他代表作" : "代表作", en: "More work",
+      html: '<div class="works">' + others.map(workCard).join("") + "</div>" });
+    if (writing.length) parts.push({ id: "writing", zh: "文章", en: "Writing",
+      html: '<div class="writing">' + writing.map(function (a) {
+        var ext = /^https?:/.test(a.url || "");
+        return '<a class="article-card" data-reveal href="' + esc(a.url || "#") + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" +
+          '<div class="article-meta"><span class="tag">' + esc(t(a.kind, L)) + "</span>" + esc(t(a.outlet, L)) + (a.date ? "・" + esc(a.date) : "") + "</div>" +
+          "<h4>" + esc(t(a.title, L)) + "</h4>" + (t(a.sub, L) ? '<p class="article-sub">' + esc(t(a.sub, L)) + "</p>" : "") +
+          (t(a.summary, L) ? "<p>" + esc(t(a.summary, L)) + "</p>" : "") +
+          '<div class="article-foot">' + (t(a.authors, L) ? "<span>" + esc(t(a.authors, L)) + "</span>" : "<span></span>") +
+          '<span class="article-go">' + tx(ext ? "讀原文" : "打開", ext ? "Read" : "Open") + " →</span></div></a>";
+      }).join("") + "</div>" });
+    if (gallery.length) parts.push({ id: "gallery", zh: "海報與圖像", en: "Posters & Graphics",
+      html: '<div class="gallery">' + gallery.map(function (g) {
+        return '<figure class="gallery-item" data-reveal><a href="' + src(g.src) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + src(g.src) +
+          '" alt="' + esc(t(g.alt, L)) + '"></a><figcaption><b>' + esc(t(g.caption, L)) + "</b>" + (t(g.note, L) ? "<span>" + esc(t(g.note, L)) + "</span>" : "") + "</figcaption></figure>";
+      }).join("") + "</div>" });
+    var tabs = parts.length > 1 ? '<nav class="work-tabs" aria-label="' + tx("本頁分區", "Sections") + '">' + parts.map(function (p) {
+      return '<a href="#' + p.id + '">' + esc(tx(p.zh, p.en)) + "</a>";
+    }).join("") + "</nav>" : "";
+    main.innerHTML = block("works", title, tabs + parts.map(function (p) {
+      return '<section class="work-part" id="' + p.id + '"><h3 class="part-title">' + esc(tx(p.zh, p.en)) + "</h3>" + p.html + "</section>";
+    }).join(""));
   }
 
   /* ---------- 媒體 ----------
