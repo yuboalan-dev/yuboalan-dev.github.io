@@ -391,27 +391,141 @@
     });
   }
 
-  /* ---------- 代表作 ---------- */
+  /* ---------- 代表作 ----------
+     由上而下：分區標籤 → 故事（content.js 的 story）→ 其他代表作（works）→ 文章（writing）→ 海報與圖像（gallery）。
+     story.style 是 "poster" 時，故事區就畫成原本的代表作卡片（整張海報縮圖）；"story" 時畫成一步一步的圖文。
+     story.work 指到的那筆代表作，數字與連結接在故事後面，不在「其他代表作」重複。 */
+  function src(p) { return "/" + esc(String(p || "").replace(/^\//, "")); }
+  function figure(img, cls) {
+    if (!img || !img.src) return "";
+    return '<figure class="' + cls + '"><a href="' + src(img.src) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + src(img.src) +
+      '" alt="' + esc(t(img.alt, L)) + '"></a>' + (t(img.caption, L) ? "<figcaption>" + esc(t(img.caption, L)) + "</figcaption>" : "") + "</figure>";
+  }
+  function paras(x) { return String(t(x, L) || "").split(/\n\s*\n/).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join(""); }
+  function workLinks(w) {
+    var links = (w.links || []).filter(function (l) { return l.url; }).map(function (l) {
+      return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(t(l.label, L)) + "</a>";
+    }).join("");
+    return links ? '<div class="proof">' + links + "</div>" : "";
+  }
+  function workStats(w) {
+    /* 數字（content.js 的 stats）：捲到時從 0 累加；沒有動畫時直接顯示 */
+    return w.stats && w.stats.length ? '<dl class="work-stats">' + w.stats.map(function (st) {
+      return '<div><dt><span class="count" data-count-to="' + esc(st.num) + '">' + esc(Number(st.num).toLocaleString("en-US")) + "</span><small>" + esc(t(st.unit, L)) + "</small></dt><dd>" + esc(t(st.label, L)) + "</dd></div>";
+    }).join("") + "</dl>" : "";
+  }
+  function workCard(w) {
+    var steps = (w.steps || []).map(function (s) { return "<li>" + esc(t(s, L)) + "</li>"; }).join("");
+    return '<article class="work" data-reveal data-line="' + lineOf(w) + '"><div><h3>' + dot(w, true) + esc(t(w.title, L)) + '</h3><p class="desc">' + esc(t(w.text, L)) + "</p>" +
+      workStats(w) + workLinks(w) +
+      /* 作品圖（content.js 的 image）：縮圖，點開看原圖 */
+      (w.image && w.image.src ? '<a class="work-img" href="' + src(w.image.src) + '" target="_blank" rel="noopener"><img loading="lazy" src="' +
+        src(w.image.src) + '" alt="' + esc(t(w.image.alt, L)) + '"><span>' + esc(t(w.image.caption, L)) + "</span></a>" : "") + "</div>" +
+      (steps ? '<ol class="steps">' + steps + "</ol>" : "") + "</article>";
+  }
+  /* 票數點陣：一個點＝一票（content.js 章節的 votes）。點畫在 canvas 上，數字與圖例另外寫成文字，
+     不看圖也讀得到；canvas 在 drawVotes() 依實際寬度畫，視窗改變大小時重畫。 */
+  function votesHTML(v) {
+    if (!v || !v.length) return "";
+    var total = v.reduce(function (a, x) { return a + (+x.num || 0); }, 0);
+    var label = v.map(function (x) { return t(x.label, L) + " " + Number(x.num).toLocaleString("en-US"); }).join("、");
+    return '<figure class="votes" data-reveal><canvas class="votes-canvas" role="img" aria-label="' + esc(tx("一個點代表一票：", "One dot per vote: ") + label) +
+      '" data-votes="' + esc(JSON.stringify(v.map(function (x) { return { n: +x.num || 0, line: x.line || "none" }; }))) + '"></canvas>' +
+      '<figcaption><b>' + Number(total).toLocaleString("en-US") + tx(" 票，一個點代表一票", " votes, one dot each") + "</b>" +
+      v.map(function (x) { return '<span data-line="' + esc(x.line || "none") + '"><i aria-hidden="true"></i>' + esc(t(x.label, L)) + " " + Number(x.num).toLocaleString("en-US") + "</span>"; }).join("") +
+      "</figcaption></figure>";
+  }
+  function drawVotes() {
+    document.querySelectorAll(".votes-canvas").forEach(function (cv) {
+      var data = JSON.parse(cv.getAttribute("data-votes") || "[]"), total = 0;
+      data.forEach(function (d) { total += d.n; });
+      var w = cv.parentNode.clientWidth; if (!w || !total) return;
+      var gap = w < 500 ? 3.2 : 4.4, cols = Math.floor(w / gap), rows = Math.ceil(total / cols), h = Math.ceil(rows * gap);
+      var dpr = window.devicePixelRatio || 1, ctx = cv.getContext("2d");
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + "px"; cv.style.height = h + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+      var css = getComputedStyle(document.documentElement), i = 0;
+      data.forEach(function (d) {
+        ctx.fillStyle = css.getPropertyValue("--line-" + d.line).trim() || "#999";
+        for (var k = 0; k < d.n; k++, i++) {
+          ctx.beginPath(); ctx.arc((i % cols) * gap + gap / 2, Math.floor(i / cols) * gap + gap / 2, gap * 0.36, 0, 6.2832); ctx.fill();
+        }
+      });
+    });
+  }
+  /* 成果狀態：實心＝已完成、半實心＝進行中、空心＝還沒解決（沿用路線圖的圓點語言） */
+  function outcomesHTML(o) {
+    if (!o || !o.length) return "";
+    var names = { done: tx("已完成", "Done"), doing: tx("進行中", "In progress"), todo: tx("還沒解決", "Not yet") };
+    return '<div class="outcomes" data-reveal>' + ["done", "doing", "todo"].map(function (k) {
+      var rows = o.filter(function (x) { return x.status === k; });
+      return rows.length ? '<div class="outcome-group is-' + k + '"><h5><span class="odot" aria-hidden="true"></span>' + names[k] + "</h5><ul>" +
+        rows.map(function (x) { return "<li>" + esc(t(x.text, L)) + "</li>"; }).join("") + "</ul></div>" : "";
+    }).join("") + "</div>";
+  }
+  function storyHTML(st, w) {
+    var ch = U.visible(st.chapters, "web");
+    return '<article class="story" data-line="' + lineOf(st) + '">' +
+      '<header class="story-head" data-reveal><h3>' + esc(t(st.title, L)) + "</h3>" +
+        (t(st.sub, L) ? '<p class="story-sub">' + esc(t(st.sub, L)) + "</p>" : "") + "</header>" +
+      figure(st.hero, "story-hero") +
+      /* 我負責的事：和團隊成果分開，讓讀者看得出個人角色 */
+      (st.role && st.role.length ? '<aside class="story-role" data-reveal><h4>' + tx("我負責的事", "My role") + "</h4><ul>" +
+        st.role.map(function (r) { return "<li>" + esc(t(r, L)) + "</li>"; }).join("") + "</ul></aside>" : "") +
+      (t(st.lead, L) ? '<div class="story-lead" data-reveal>' + paras(st.lead) + "</div>" : "") +
+      '<ol class="story-chapters">' + ch.map(function (c, i) {
+        return '<li class="chapter" id="ch-' + (i + 1) + '" data-reveal><div class="chapter-text"><h4><span class="chapter-n">' +
+          String(i + 1).padStart(2, "0") + "</span>" + esc(t(c.heading, L)) + "</h4>" + paras(c.text) + "</div>" +
+          votesHTML(c.votes) + outcomesHTML(c.outcomes) + figure(c.image, "chapter-img") + "</li>";
+      }).join("") + "</ol>" +
+      (t(st.quote, L) ? '<blockquote class="story-quote" data-reveal>' + esc(t(st.quote, L)) + "</blockquote>" : "") +
+      (w ? '<div class="story-foot" data-reveal>' + workStats(w) + workLinks(w) + "</div>" : "") +
+      "</article>";
+  }
   function renderWork() {
     var title = tx("代表作", "Selected Work");
     setTitle(title);
-    var inner = '<div class="works">' + U.visible(S.works, "web").map(function (w) {
-      var links = (w.links || []).filter(function (l) { return l.url; }).map(function (l) {
-        return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(t(l.label, L)) + "</a>";
-      }).join("");
-      var steps = (w.steps || []).map(function (s) { return "<li>" + esc(t(s, L)) + "</li>"; }).join("");
-      return '<article class="work" data-reveal data-line="' + lineOf(w) + '"><div><h3>' + dot(w, true) + esc(t(w.title, L)) + '</h3><p class="desc">' + esc(t(w.text, L)) + "</p>" +
-        /* 數字（content.js 的 stats）：捲到時從 0 累加；沒有動畫時直接顯示 */
-        (w.stats && w.stats.length ? '<dl class="work-stats">' + w.stats.map(function (st) {
-          return '<div><dt><span class="count" data-count-to="' + esc(st.num) + '">' + esc(Number(st.num).toLocaleString("en-US")) + "</span><small>" + esc(t(st.unit, L)) + "</small></dt><dd>" + esc(t(st.label, L)) + "</dd></div>";
-        }).join("") + "</dl>" : "") +
-        (links ? '<div class="proof">' + links + "</div>" : "") +
-        /* 作品圖（content.js 的 image）：縮圖，點開看原圖 */
-        (w.image && w.image.src ? '<a class="work-img" href="/' + esc(String(w.image.src).replace(/^\//, "")) + '" target="_blank" rel="noopener"><img loading="lazy" src="/' +
-          esc(String(w.image.src).replace(/^\//, "")) + '" alt="' + esc(t(w.image.alt, L)) + '"><span>' + esc(t(w.image.caption, L)) + "</span></a>" : "") + "</div>" +
-        (steps ? '<ol class="steps">' + steps + "</ol>" : "") + "</article>";
-    }).join("") + "</div>";
-    main.innerHTML = block("works", title, inner);
+    var st = S.story && S.story.show !== false ? S.story : null;
+    var works = U.visible(S.works, "web");
+    var linked = st ? works.filter(function (w) { return t(w.title, "zh") === st.work; })[0] : null;
+    var others = works.filter(function (w) { return w !== linked; });
+    var writing = U.visible(S.writing, "web"), gallery = U.visible(S.gallery, "web");
+    var parts = [];
+    if (st) parts.push({ id: "story", zh: "故事", en: "Story",
+      html: st.style === "poster" ? '<div class="works">' + workCard(linked || {}) + "</div>" : storyHTML(st, linked) });
+    if (others.length) parts.push({ id: "projects", zh: st ? "其他代表作" : "代表作", en: "More work",
+      html: '<div class="works">' + others.map(workCard).join("") + "</div>" });
+    if (writing.length) parts.push({ id: "writing", zh: "寫作與傳播", en: "Writing & Media",
+      html: '<div class="writing">' + writing.map(function (a) {
+        var ext = /^https?:/.test(a.url || "");
+        return '<a class="article-card" data-reveal href="' + esc(a.url || "#") + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" +
+          '<div class="article-meta"><span class="tag">' + esc(t(a.kind, L)) + "</span>" + esc(t(a.outlet, L)) + (a.date ? "・" + esc(a.date) : "") +
+            (a.minutes ? "・" + tx("約 " + a.minutes + " 分鐘", "~" + a.minutes + " min") : "") + "</div>" +
+          "<h4>" + esc(t(a.title, L)) + "</h4>" + (t(a.sub, L) ? '<p class="article-sub">' + esc(t(a.sub, L)) + "</p>" : "") +
+          (t(a.summary, L) ? "<p>" + esc(t(a.summary, L)) + "</p>" : "") +
+          '<div class="article-foot">' + (t(a.authors, L) ? "<span>" + esc(t(a.authors, L)) + "</span>" : "<span></span>") +
+          '<span class="article-go">' + (/影片|Video/.test(t(a.kind, "zh")) ? tx("看影片", "Watch") : tx(ext ? "讀原文" : "打開", ext ? "Read" : "Open")) + " →</span></div></a>";
+      }).join("") + "</div>" });
+    if (gallery.length) parts.push({ id: "gallery", zh: "海報與圖像", en: "Posters & Graphics",
+      html: '<div class="gallery">' + gallery.map(function (g) {
+        return '<figure class="gallery-item" data-reveal><a href="' + src(g.src) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + src(g.src) +
+          '" alt="' + esc(t(g.alt, L)) + '"></a><figcaption><b>' + esc(t(g.caption, L)) + "</b>" + (t(g.note, L) ? "<span>" + esc(t(g.note, L)) + "</span>" : "") + "</figcaption></figure>";
+      }).join("") + "</div>" });
+    /* 30 秒看懂（content.js 的 workGuide）：每張卡片一種能力＋一行證據，點了跳到頁內那一段 */
+    var G = S.workGuide && U.visible(S.workGuide.items, "web");
+    var guide = G && G.length ? '<div class="work-guide" data-reveal><p class="guide-head">' + esc(t(S.workGuide.heading, L)) + '</p><div class="guide-grid">' +
+      G.map(function (g) {
+        return '<a class="guide-card" data-line="' + lineOf(g) + '" href="' + esc(g.href || "#") + '"><b>' + esc(t(g.title, L)) + "</b><span>" + esc(t(g.proof, L)) + "</span><i aria-hidden=\"true\">↓</i></a>";
+      }).join("") + "</div></div>" : "";
+    /* 分區標籤只在沒有「30 秒看懂」時出現：兩者都是頁內導覽，同時放會重複 */
+    var tabs = !guide && parts.length > 1 ? '<nav class="work-tabs" aria-label="' + tx("本頁分區", "Sections") + '">' + parts.map(function (p) {
+      return '<a href="#' + p.id + '">' + esc(tx(p.zh, p.en)) + "</a>";
+    }).join("") + "</nav>" : "";
+    main.innerHTML = block("works", title, guide + tabs + parts.map(function (p) {
+      return '<section class="work-part" id="' + p.id + '"><h3 class="part-title">' + esc(tx(p.zh, p.en)) + "</h3>" + p.html + "</section>";
+    }).join(""));
+    drawVotes();
+    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(drawVotes, 150); });
   }
 
   /* ---------- 媒體 ----------
