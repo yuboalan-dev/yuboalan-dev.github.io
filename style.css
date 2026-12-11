@@ -459,6 +459,44 @@ main > .block:first-child { border-top: 0; }
 .part-title { display: flex; align-items: center; gap: 12px; font-size: var(--fs-l); font-weight: 700; color: var(--navy); margin-bottom: 20px; }
 .part-title::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--navy); background: #fff; flex-shrink: 0; }
 
+/* 7-1b. 30 秒看懂：四張能力卡，各連到頁內證據（給只看 30 秒的招募者） */
+.work-guide { margin: calc(-1 * clamp(8px, 1.5vw, 20px)) 0 clamp(20px, 3vw, 28px); }
+.guide-head { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); letter-spacing: .08em; margin-bottom: 10px; }
+.guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.guide-card {
+    position: relative; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--text);
+    border: 2px solid var(--line); border-top: 6px solid var(--c, var(--navy)); border-radius: 18px; padding: 14px 16px 16px; transition: border-color .2s ease;
+}
+.guide-card:hover { border-color: var(--c, var(--navy)); }
+.guide-card b { font-family: var(--round); font-size: var(--fs-m); color: var(--navy); line-height: 1.4; padding-right: 18px; }
+.guide-card span { font-size: var(--fs-xs); color: var(--muted); line-height: 1.6; }
+.guide-card i { position: absolute; right: 14px; top: 12px; font-style: normal; font-weight: 700; color: var(--c, var(--navy)); }
+.work-guide + .work-tabs { margin-top: 0; }
+
+/* 故事裡的「我負責的事」：個人角色和團隊成果分開 */
+.story-role { margin: 0 0 24px; padding: 16px 20px; background: var(--wash); border-radius: 18px; max-width: 40em; }
+.story-role h4 { font-family: var(--round); font-size: var(--fs-s); font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.story-role ul { margin: 0; padding-left: 1.2em; }
+.story-role li { font-size: var(--fs-s); line-height: 1.8; }
+
+/* 票數點陣：一個點＝一票 */
+.votes { margin: 22px 0 0; max-width: 640px; }
+.votes-canvas { display: block; width: 100%; }
+.votes figcaption { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: var(--fs-xs); color: var(--muted); }
+.votes figcaption b { width: 100%; font-size: var(--fs-s); color: var(--navy); }
+.votes figcaption span { display: inline-flex; align-items: center; gap: 6px; }
+.votes figcaption i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+
+/* 成果狀態：已完成（實心）／進行中（半實心）／還沒解決（空心） */
+.outcomes { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; max-width: 640px; }
+.outcome-group { border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+.outcome-group h5 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-family: var(--round); font-size: var(--fs-s); color: var(--navy); }
+.outcome-group ul { margin: 0; padding-left: 1.1em; }
+.outcome-group li { font-size: var(--fs-xs); line-height: 1.7; }
+.odot { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--c, var(--line-transport)); background: #fff; flex-shrink: 0; }
+.is-done .odot { background: var(--c, var(--line-transport)); }
+.is-doing .odot { background: linear-gradient(90deg, var(--c, var(--line-transport)) 50%, #fff 50%); }
+
 /* 7-2. 故事：一步一步的圖文。章節沿用路線站點（圓點＋點線） */
 .story { max-width: 880px; }
 .story-head h3 { font-size: var(--fs-xl); font-weight: 700; color: var(--navy); line-height: 1.3; }
