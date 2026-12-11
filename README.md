@@ -43,7 +43,7 @@ AI 的改動會開成 PR（Pull request），PR 裡會自動出現一則「前�
 - **首頁主句**在 `belief`（信念句）。`evidence`（票數大字）目前設 `web: false` 不上首頁，改回就會出現。`tagline`（定位句）已決定不放，留空即可。
 - **首頁互動用的欄位**（都可留空或刪掉）：`seekingRotate`（求職那一行輪播的詞）、`highlights`（簡介要劃螢光筆的詞，要和簡介一字不差）、代表作的 `stats`（數字，捲到時累加）。
 - **代表作圖片**：圖檔放 `assets/work/`，在該筆代表作加 `image: { src, alt, caption }`，網站顯示縮圖、點開看原圖。
-- **代表作頁的故事、文章、海報**（`content.js` 的 `story`、`writing`、`gallery`）：`story.style` 寫 `"story"` 是一步一步的圖文版，寫 `"poster"` 回到整張海報的代表作卡片；`story.work` 寫對應的代表作標題，那筆的數字與連結會接在故事後面。`writing` 每篇一張卡片，別人刊物的文章只放自己寫的摘要加原文連結；`gallery` 的圖檔放 `assets/work/`。
+- **代表作頁的故事、文章、海報**（`content.js` 的 `story`、`writing`、`gallery`）：`story.style` 寫 `"story"` 是一步一步的圖文版，寫 `"poster"` 回到整張海報的代表作卡片；`story.work` 寫對應的代表作標題，那筆的數字與連結會接在故事後面。`writing` 每篇一張卡片，別人刊物的文章只放自己寫的摘要加原文連結；`gallery` 的圖檔放 `assets/work/`。`workGuide` 是頁首的「30 秒看懂」能力卡，`href` 連到頁內段落（故事章節是 `#ch-1`、`#ch-2`…）；故事的 `role` 寫自己負責的事，章節可加 `votes`（一點一票的點陣）與 `outcomes`（已完成／進行中／還沒解決）。
 - **身分一句**在 `headline`（CV 抬頭與分享預覽圖用），寫學校科系這種不會因卸任失效的身分。
 - **求職狀態**在 `seeking`（想找的工作、何時能開始），會出現在首頁信念句下方、CV 抬頭與分享預覽圖；留空就不顯示。
 - **圓點顏色**：經歷每筆自動用所屬那一組的顏色（`student` 學生自治藍、`research` 研究與教學金、`transport` 人本交通綠，學歷與其他是灰色）；期間有「今」的自動畫成實心點。
