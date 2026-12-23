@@ -22,8 +22,9 @@ import { chromium } from "playwright";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const OUT = path.join(ROOT, "_site");
-const SKIP = new Set([".git", ".github", "tools", "node_modules", "_site", "package.json", "package-lock.json",
-                     "CLAUDE.md", "AGENTS.md", "README.md", "docs"]  /* 給維護者看的文件不發布 */);
+/* 要發布的東西：根目錄的 *.html、下面列的檔案與資料夾，其他一律不發布（列在建置紀錄裡）。
+   用「列出要發布的」而不是「列出不發布的」，忘了改時是少發布，不會把內部檔案公開到網站上 */
+const PUBLISH = new Set(["content.js", ".nojekyll", "src", "assets", "taica"]);
 /* 分頁清單不用維護：資料夾裡有 <body data-page="..."> 的 html 都是分頁（含 404.html）。
    新增分頁只要照 src/site.js 檔頭的步驟做，這裡、sitemap.xml、前後對照都會自己找到 */
 const PAGES = fs.readdirSync(ROOT).filter(f => f.endsWith(".html") && /<body[^>]*\sdata-page="/.test(fs.readFileSync(path.join(ROOT, f), "utf8"))).sort();
@@ -42,10 +43,12 @@ const CVS = [
 /* 1. 複製檔案 */
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT);
+const skipped = [];
 for (const name of fs.readdirSync(ROOT)) {
-  if (SKIP.has(name)) continue;
+  if (!PUBLISH.has(name) && !name.endsWith(".html")) { skipped.push(name); continue; }
   fs.cpSync(path.join(ROOT, name), path.join(OUT, name), { recursive: true });
 }
+console.log(`不發布：${skipped.join("、")}`);
 
 /* 用一個小伺服器把原始檔案開起來給瀏覽器讀 */
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
