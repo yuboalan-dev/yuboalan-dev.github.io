@@ -25,11 +25,11 @@ const OUT = path.join(ROOT, "_site");
 const SKIP = new Set([".git", ".github", "tools", "node_modules", "_site", "package.json", "package-lock.json",
                      "CLAUDE.md", "AGENTS.md", "README.md", "docs"]  /* 給維護者看的文件不發布 */);
 /* 分頁清單不用維護：資料夾裡有 <body data-page="..."> 的 html 都是分頁（含 404.html）。
-   新增分頁只要照 site.js 檔頭的步驟做，這裡、sitemap.xml、前後對照都會自己找到 */
+   新增分頁只要照 src/site.js 檔頭的步驟做，這裡、sitemap.xml、前後對照都會自己找到 */
 const PAGES = fs.readdirSync(ROOT).filter(f => f.endsWith(".html") && /<body[^>]*\sdata-page="/.test(fs.readFileSync(path.join(ROOT, f), "utf8"))).sort();
-/* 正式網址只寫在 common.js 的 SITE_URL */
-const SITE_URL = (fs.readFileSync(path.join(ROOT, "common.js"), "utf8").match(/var SITE_URL = "(https?:\/\/[^"]+\/)"/) || [])[1];
-if (!SITE_URL) { console.log("::error file=common.js::讀不到 SITE_URL（那一行的寫法要是 var SITE_URL = \"https://…/\";）"); process.exit(1); }
+/* 正式網址只寫在 src/common.js 的 SITE_URL */
+const SITE_URL = (fs.readFileSync(path.join(ROOT, "src/common.js"), "utf8").match(/var SITE_URL = "(https?:\/\/[^"]+\/)"/) || [])[1];
+if (!SITE_URL) { console.log("::error file=src/common.js::讀不到 SITE_URL（那一行的寫法要是 var SITE_URL = \"https://…/\";）"); process.exit(1); }
 /* content.js 的 english: false（英文版先關掉）時，不產生英文 CV */
 const ENGLISH = !/^\s*english:\s*false\b/m.test(fs.readFileSync(path.join(ROOT, "content.js"), "utf8"));
 const CVS = [
@@ -66,9 +66,9 @@ let failed = false;
 const overflow = [];  /* 超過一頁的 CV，例：「中文 2 頁」 */
 const indexable = []; /* 要給搜尋引擎的分頁網址（寫進 sitemap.xml） */
 
-/* 資源網址加上內容雜湊（例：/site.js?v=3f9a1c2d），檔案一改網址就變，
+/* 資源網址加上內容雜湊（例：/src/site.js?v=3f9a1c2d），檔案一改網址就變，
    讀者的瀏覽器就不會拿暫存的舊版（GitHub Pages 預設暫存約 10 分鐘） */
-const ASSETS = ["style.css", "content.js", "common.js", "site.js", "motion.js"];
+const ASSETS = ["content.js", "src/style.css", "src/common.js", "src/site.js", "src/motion.js"];
 const VER = Object.fromEntries(ASSETS.map(a => [a, crypto.createHash("sha1").update(fs.readFileSync(path.join(ROOT, a))).digest("hex").slice(0, 8)]));
 function bust(html) {
   for (const a of ASSETS) html = html.split(`"/${a}"`).join(`"/${a}?v=${VER[a]}"`).split(`"${a}"`).join(`"${a}?v=${VER[a]}"`);
@@ -91,7 +91,7 @@ for (const f of PAGES) {
   });
   if (!head.noindex) {
     if (!head.desc) { console.log(`::error file=content.js::${f} 沒有說明文字：請在 content.js 的 pageInfo 補上這一頁`); failed = true; }
-    if (!head.canonical.startsWith(SITE_URL) || !head.ogImage.startsWith(SITE_URL)) { console.log(`::error file=site.js::${f} 的正式網址或分享圖網址不對（${head.canonical}）`); failed = true; }
+    if (!head.canonical.startsWith(SITE_URL) || !head.ogImage.startsWith(SITE_URL)) { console.log(`::error file=src/site.js::${f} 的正式網址或分享圖網址不對（${head.canonical}）`); failed = true; }
     if (/現任/.test(head.desc)) console.log(`::warning file=content.js::${f} 的說明寫了「現任」，卸任後會過期：${head.desc}`);
     indexable.push(head.canonical);
   }
