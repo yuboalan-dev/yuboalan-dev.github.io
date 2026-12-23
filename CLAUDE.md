@@ -10,7 +10,7 @@
 - 目的：求職政治幕僚用的個人介紹，主角是「游博安這個人」，不是議長職位。
 - 讀者：國會／地方議會辦公室、政黨、智庫的招募者，多半只看 30 秒。
 - 設計淵源：視覺語言來自政大學生議會官網〈現任議長〉頁（深藍黑 `#000024`＋標誌紅 `#e60012`）。
-- 設計與互動的細節（圓點路線圖、首頁版面、動畫、互動效果）記在 [`docs/design.md`](docs/design.md)；動到 `site.js`、`style.css`、`motion.js` 前必讀。一句話：以圓點為 UI 核心（圓點寓意水滴），經歷畫成捷運路線；首頁首屏是姓名（最大）＋信念句＋本人照片。
+- 設計與互動的細節（圓點路線圖、首頁版面、動畫、互動效果）記在 [`docs/design.md`](docs/design.md)；動到 `src/` 前必讀。一句話：以圓點為 UI 核心（圓點寓意水滴），經歷畫成捷運路線；首頁首屏是姓名（最大）＋信念句＋本人照片。
 
 ## 正本與待辦
 
@@ -37,7 +37,7 @@
 
 | 工作 | 交給誰 |
 |---|---|
-| 架構規劃、跨檔重構、視覺改版、建置工具（`site.js`、`style.css`、`motion.js`、`tools/`） | Claude 最強的模型 |
+| 架構規劃、跨檔重構、視覺改版、建置工具（`src/`、`tools/`） | Claude 最強的模型 |
 | 照既有格式加經歷、改 `content.js`、小修版面 | Claude 中階模型（Sonnet） |
 | 錯字、日期格式、連結失效檢查 | Claude 輕量模型（Haiku），或使用者自己在 GitHub 網頁改 |
 | 訪談使用者、故事與自傳的文字初稿 | ChatGPT |
@@ -49,30 +49,44 @@
 
 ## 檔案分工
 
+```
+/                 網頁（*.html）與 content.js，網址就是檔名，所以留在根目錄
+├─ src/           網站的程式與樣式
+├─ assets/        圖片：照片、標誌 logos/、作品圖 work/
+├─ taica/         獨立的教學頁，不吃 content.js 與 src/
+├─ tools/         建置、檢查、前後對照（不發布）
+├─ docs/          決定、設計細節、經歷準則（不發布）
+└─ .github/       自動建置與 PR 範本（不發布）
+```
+
+- 根目錄只放網頁、`content.js`、說明文件與工具設定；新的程式放 `src/`，新的圖片放 `assets/`。
+- 會發布到網站的只有根目錄的 `*.html` 和 `tools/build.mjs` 的 `PUBLISH` 列出的項目；新增要公開的資料夾時記得加進去。
+
 | 檔案 | 內容 | 誰改 |
 |---|---|---|
 | `content.js` | 網站和 CV 上的**所有文字與資料**（唯一一份） | 使用者自己會在 GitHub 網頁上改 |
-| `index.html`、`experience.html`、`work.html`、`media.html` | 各分頁的外殼（`<title>`、字型、`data-page`）；內容由 `site.js` 依 `data-page` 畫出。說明、canonical、og:* 不寫在這裡：`site.js` 依 `content.js` 的 `pageInfo` 與 `common.js` 的 `SITE_URL` 填上，建置時寫進發布的 HTML。新增分頁的步驟在 `site.js` 檔頭 | AI |
-| `site.js` | 所有分頁共用的版面程式：頁首導覽、各區塊、頁尾聯絡；分頁清單 `PAGES` 只在這裡 | AI |
+| `index.html`、`experience.html`、`work.html`、`media.html` | 各分頁的外殼（`<title>`、字型、`data-page`）；內容由 `src/site.js` 依 `data-page` 畫出。說明、canonical、og:* 不寫在這裡：`src/site.js` 依 `content.js` 的 `pageInfo` 與 `src/common.js` 的 `SITE_URL` 填上，建置時寫進發布的 HTML。新增分頁的步驟在 `src/site.js` 檔頭 | AI |
+| `src/site.js` | 所有分頁共用的版面程式：頁首導覽、各區塊、頁尾聯絡；分頁清單 `PAGES` 只在這裡 | AI |
 | `cv.html` | 產生正式 CV 的工具（A4、可勾選選項、列印存 PDF）；網站不連結，正式 CV 是建置產生的 PDF | AI |
-| `style.css` | 樣式；顏色、尺寸等參數只在第 0 段 | AI |
-| `common.js` | 共用工具、語言切換、社群圖示 | AI |
-| `motion.js` | 互動效果（路線隨捲動畫出、首屏點陣水面、站點預覽小卡、求職輪播、數字累加、螢光筆、頁尾識別證）；減少動態效果與自動化瀏覽器時不執行，樣式在 `style.css` 第 12 段 | AI |
+| `src/style.css` | 樣式；顏色、尺寸等參數只在第 0 段 | AI |
+| `src/common.js` | 共用工具、語言切換、社群圖示 | AI |
+| `src/motion.js` | 互動效果（路線隨捲動畫出、首屏點陣水面、站點預覽小卡、求職輪播、數字累加、螢光筆、頁尾識別證）；減少動態效果與自動化瀏覽器時不執行，樣式在 `src/style.css` 第 12 段 | AI |
 | `tools/build.mjs` | 建置：預先產生各分頁 HTML（給搜尋引擎與社群預覽）、資源網址加內容版本號（`?v=雜湊`，避免讀者瀏覽器拿到舊檔）、產生 CV PDF（`cv/yuboan-cv-zh.pdf`；英文版開關打開時另有 `cv/alan-yu-cv-en.pdf`）、檢查 CV 頁數、依 `tools/og.html` 產生分享圖 `assets/og.jpg` | AI |
 | `tools/check.mjs` | 公開前檢查：個資樣式、圖片 EXIF、不該放的檔案類型；沒過就不建置、不發布。誤判時寫進檔案裡的 `ALLOW` | AI |
 | `package.json`、`package-lock.json` | 建置工具的版本（Playwright、pngjs）；網站本身不需要安裝。要升版只改這裡 | AI（Dependabot 每月會自動開 PR） |
-| `tools/og.html` | 分享圖版型（讀 `content.js` 的姓名、照片、站點）；路線色要與 `style.css` 第 0 段一致 | AI |
+| `tools/og.html` | 分享圖版型（讀 `content.js` 的姓名、照片、站點）；路線色要與 `src/style.css` 第 0 段一致 | AI |
 | `404.html` | 找不到頁面；資源路徑一律 `/` 開頭 | AI |
+| `taica/student-autonomy/index.html` | 「政大新生的學生自治入門」教學簡報與 Wiki：獨立一頁，文字與樣式都寫在檔案裡，不在 `PAGES`、不進 sitemap。網址已公開，不要搬 | AI |
 | `docs/` | 給維護者與 AI 看的文件：`decisions.md` 已決定的事、`design.md` 設計與互動的細節、`experience-rules.md` 經歷的整理準則；不發布到網站 | AI（使用者同意後） |
 | `assets/` | 照片 `photo.jpg`（900×1200）、分享圖 `og.jpg`（1200×630；建置時依 `content.js` 自動重畫，repo 裡那份只是備用）、組織標誌 `logos/`、圖示授權 | — |
 
 ## 規則
 
-- **同一個資料只維護一份**：文字只放 `content.js`，不要寫死在 HTML。網域只寫在 `common.js` 的 `SITE_URL`；分頁清單只在 `site.js` 的 `PAGES`（建置、前後對照、`sitemap.xml` 都是掃 `data-page` 自己找分頁）；`sitemap.xml`、`robots.txt` 由建置產生，repo 裡不存。真的必須重複時，寫註解說明要一起改哪幾處。
+- **同一個資料只維護一份**：文字只放 `content.js`，不要寫死在 HTML。網域只寫在 `src/common.js` 的 `SITE_URL`；分頁清單只在 `src/site.js` 的 `PAGES`（建置、前後對照、`sitemap.xml` 都是掃 `data-page` 自己找分頁）；`sitemap.xml`、`robots.txt` 由建置產生，repo 裡不存。真的必須重複時，寫註解說明要一起改哪幾處。
 - **`content.js` 要讓不懂程式的人改得動**：欄位名稱不改、每段有中文註解；新增欄位要在檔頭說明，並更新 `README.md`。
 - **個資**：repo 是公開的。電話、住址、身分證號不得進 repo。Email、社群帳號使用者已同意公開。每次建置前 `tools/check.mjs` 會自動擋手機號碼、身分證字號、圖片 EXIF 與文件類檔案（PDF、Word 等）；它只擋得住格式明顯的，住址和其他私密內容仍要自己把關。
 - **CV 預設要剛好一頁 A4**（中、英文都是）。完整版（`cv.html?full=1`）會列出 `cv: false` 的次要經歷，不限頁數；聯絡方式仍照 `cv: false`。動到 `content.js` 文字量或 `cv.html` 樣式後要實測：用 Playwright 以 `preferCSSPageSize` 輸出 PDF，確認頁數。
-- **圖示**用 Bootstrap Icons（MIT，內嵌在 `common.js`，授權在 `assets/LICENSE-bootstrap-icons.txt`），不要自己畫，也不要改成外部 CDN。
+- **圖示**用 Bootstrap Icons（MIT，內嵌在 `src/common.js`，授權在 `assets/LICENSE-bootstrap-icons.txt`），不要自己畫，也不要改成外部 CDN。
 - **照片**上傳前要縮圖並移除 EXIF（可能含拍攝地點）。
 - **組織標誌**只用使用者提供的圖檔（放 `assets/logos/`，於 `content.js` 的 `logo` 指定）；AI 不自己畫，也不從網路抓別人的標誌。
 - **commit 作者**使用 `游博安 <yuboalan@gmail.com>`（使用者同意公開）。
