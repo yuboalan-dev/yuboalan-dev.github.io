@@ -10,11 +10,12 @@
 |---|---|---|
 | `content.js` | **所有文字、經歷、連結** | ✅ 平常只改這個 |
 | `assets/photo.jpg` | 大頭照（直式 3:4、900×1200）；用在首頁首屏（裁成圓形）、頁尾識別證、分享預覽圖、CV 勾「附照片」時 | ✅ 換照片就上傳同名檔覆蓋 |
-| `index.html`、`experience.html`、`work.html`、`media.html` | 首頁與三個分頁（內容由 `site.js` 畫出） | 不用 |
-| `site.js` | 各分頁共用的版面 | 不用 |
+| `index.html`、`experience.html`、`work.html`、`media.html` | 首頁與三個分頁（內容由 `src/site.js` 畫出） | 不用 |
 | `cv.html` | 產生 CV 的工具（網站上不連結，自己用網址打開） | 不用 |
-| `style.css` | 外觀；想換顏色只改第 0 段 | 很少 |
-| `common.js` | 首頁與 CV 共用的小程式；社群圖示（Bootstrap Icons，MIT 授權）也在這裡 | 不用 |
+| `src/` | 網站的程式與樣式；想換顏色只改 `src/style.css` 第 0 段 | 很少 |
+| `assets/` | 圖片：照片、組織標誌 `logos/`、作品圖 `work/` | 換圖時 |
+| `taica/` | 獨立的學生自治教學頁，文字不在 `content.js` | 不用 |
+| `tools/`、`docs/`、`.github/` | 建置工具與給 AI 看的文件，不會出現在網站上 | 不用 |
 
 網站和 CV 讀的是同一份 `content.js`，改一次兩邊一起更新。
 
@@ -58,7 +59,7 @@ AI 的改動會開成 PR（Pull request），PR 裡會自動出現一則「前�
 - 網站有 `sitemap.xml`、`robots.txt`（每次發布時自動產生，repo 裡看不到這兩個檔），首頁會自動產生 schema.org 的個人資料（取自 `content.js`）。
 - **搜尋結果和分享預覽顯示的那一句說明**在 `content.js` 的 `pageInfo`，每個分頁一句。卸任、換工作後記得回來看一眼，不要寫「現任○○」。
 - 到 [Google Search Console](https://search.google.com/search-console) 新增資源 → 網址前置字元填 `https://yuboalan-dev.github.io/` → 驗證方式選「HTML 標記」，把那行 `<meta name="google-site-verification" ...>` 給 Claude 放進 `index.html`，驗證後在「Sitemap」提交 `sitemap.xml`。
-- 換網域時，只要改 `common.js` 的 `SITE_URL` 一處（請 AI 改），其他地方會自動跟著變。
+- 換網域時，只要改 `src/common.js` 的 `SITE_URL` 一處（請 AI 改），其他地方會自動跟著變。
 - **改完整頁空白**：多半是少了逗號或引號。到 `content.js` 的 **History** 找上一版，或把檔案貼給 AI 問「哪裡語法錯了」。
 
 ## 正式 CV

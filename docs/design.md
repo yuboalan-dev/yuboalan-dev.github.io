@@ -1,6 +1,6 @@
 # 設計與互動的細節
 
-網站長什麼樣、為什麼這樣做。動到 `site.js`、`style.css`、`motion.js` 前先讀這份；使用者做過的決定在 [`decisions.md`](decisions.md)，規則總覽在 [`CLAUDE.md`](../CLAUDE.md)。
+網站長什麼樣、為什麼這樣做。動到 `src/`（`site.js`、`style.css`、`motion.js`）前先讀這份；使用者做過的決定在 [`decisions.md`](decisions.md)，規則總覽在 [`CLAUDE.md`](../CLAUDE.md)。
 
 這份寫的是**現況**。改了設計就改這裡，不要往下疊「某月某日又改成…」；演變過程看 git 紀錄與 PR。
 
