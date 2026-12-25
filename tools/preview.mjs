@@ -36,8 +36,8 @@ const CVS = [{ lang: "zh", name: "中文 CV" }, { lang: "en", name: "英文 CV" 
 
 /* ---------- 兩份網站都假裝在正式網址上開（CV 會印出網址，用假埠號會讓每張 CV 都被當成「有變」）。
    請求正式網址的檔案時直接從資料夾讀；Google 字型等外部資源照常連線 ---------- */
-/* 正式網址只寫在 common.js 的 SITE_URL；讀不到（很舊的版本）才用預設值 */
-const ORIGIN = ((fs.readFileSync(path.join(HEAD_DIR, "common.js"), "utf8").match(/var SITE_URL = "(https?:\/\/[^"]+)\/"/) || [])[1]) || "https://yuboalan-dev.github.io";
+/* 正式網址只寫在 src/common.js 的 SITE_URL；讀不到才用預設值 */
+const ORIGIN = ((fs.readFileSync(path.join(HEAD_DIR, "src/common.js"), "utf8").match(/var SITE_URL = "(https?:\/\/[^"]+)\/"/) || [])[1]) || "https://yuboalan-dev.github.io";
 const before = { dir: BASE_DIR, url: ORIGIN }, after = { dir: HEAD_DIR, url: ORIGIN };
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 async function mount(ctx, root) {
