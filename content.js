@@ -399,13 +399,13 @@ window.SITE = {
       text:  { zh: "從路口導護與參與式預算提案出發，推動西側門行人號誌、公車停靠區及部分標線改善，持續追蹤整體人行道規劃。",
                en: "From crossing advocacy and participatory-budget proposals to pedestrian signals, bus-stop markings and partial street improvements; broader sidewalk planning continues." },
       steps: [
-        { zh: "政大行穿道人車爭道，學生自發導護（華視新聞報導）", en: "Students volunteer as crossing guards at the campus gate (CTS News)" },
-        { zh: "成立指南路交通改善小組，擔任召集人", en: "Founded and convened the Zhinan Road task force" },
-        { zh: "2025年臺北市參與式預算「指南路二段周遭交通改善計劃」以 5,827 票通過", en: "2025 Zhinan Road participatory-budget proposal adopted" },
-        { zh: "2025年國土署「街道醫生」政大周邊九個路段共 4,016 票，指南路二段獲選全國優先改善路段", en: "" },
-        { zh: "2025年與政大永續發展辦公室合辦「永續之路－指南溪與指南路走讀工作坊」", en: "" },
-        { zh: "2025年代表小組參與國土署「人本街道校園推展聯盟」MOU簽署活動", en: "" },
-        { zh: "2026年「政大至萬興國小周邊交通改善計畫」參與第一階段審議", en: "2026 NCCU–Wanxing Elementary proposal entered first-stage deliberation" },
+        { zh: "2025 年成立指南路交通改善小組，擔任召集人", en: "Founded and convened the Zhinan Road task force" },
+        { zh: "2025 年政大行穿道人車爭道，學生自發導護（華視新聞報導）", en: "Students volunteer as crossing guards at the campus gate (CTS News)" },
+        { zh: "2025 年臺北市參與式預算「指南路二段周遭交通改善計劃」以 5,827 票通過", en: "2025 Zhinan Road participatory-budget proposal adopted" },
+        { zh: "2025 年國土署「街道醫生」政大周邊九個路段共 4,016 票，指南路二段獲選全國優先改善路段", en: "" },
+        { zh: "2025 年與政大永續發展辦公室合辦「永續之路－指南溪與指南路走讀工作坊」", en: "" },
+        { zh: "2025 年代表小組參與國土署「人本街道校園推展聯盟」合作備忘錄簽署活動", en: "" },
+        { zh: "2026 年「政大至萬興國小周邊交通改善計畫」參與第一階段審議", en: "2026 NCCU–Wanxing Elementary proposal entered first-stage deliberation" },
         { zh: "西側門號誌、公車停靠區與部分標線完成改善；人行道整體規劃持續推進", en: "Pedestrian signals, bus-stop zone and selected markings completed; broader sidewalk planning continues" }
       ],
       links: [
@@ -419,7 +419,7 @@ window.SITE = {
       stats: [
         { num: 9843, unit: { zh: "票", en: "votes" }, label: { zh: "兩場公開投票合計（臺北市參與式預算 5,827 票＋國土署街道醫生 4,016 票）", en: "Votes across two public ballots" } },
         { num: 498, unit: { zh: "萬元", en: "×10k NTD" }, label: { zh: "爭取改善與規劃經費（市府 117 萬＋國土署 381 萬）", en: "Funding secured for works and planning" } },
-        { num: 2, unit: { zh: "案", en: "" }, label: { zh: "文山區兩件提案（2025通過；2026參與首階段審議）", en: "Two Wenshan proposals at different deliberation stages" } }
+        { num: 2, unit: { zh: "案", en: "" }, label: { zh: "文山區兩件提案（2025 年通過；2026 年參與首階段審議）", en: "Two Wenshan proposals at different deliberation stages" } }
       ],
       /* 作品圖：放在 assets/work/，網站上顯示縮圖，點開看原圖 */
       image: { src: "assets/work/zhinan-poster.webp",
