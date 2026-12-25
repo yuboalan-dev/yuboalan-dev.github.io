@@ -138,23 +138,6 @@
     return items ? '<div class="' + cls + '">' + items + (cls === "route-legend" ? (withEvents ? '<span class="ev">' + tx("近況", "Updates") + "</span>" : "") + '<span class="now">' + tx("最新一站", "Latest") + "</span>" : "") + "</div>" : "";
   }
 
-  /* 求職狀態輪播：content.js 的 seekingRotate 有寫時，「{}」換成輪流出現的職缺類型。
-     沒有動畫（減少動態效果、搜尋引擎）時照樣顯示完整的 seeking 句子 */
-  function seekingHtml(seek) {
-    var rot = t(S.seekingRotate && S.seekingRotate.text ? S.seekingRotate.text : null, L);
-    var words = S.seekingRotate && S.seekingRotate.words ? (S.seekingRotate.words[L] || S.seekingRotate.words.zh || []) : [];
-    if (!rot || rot.indexOf("{}") < 0 || !words.length) return esc(seek);
-    var parts = rot.split("{}");
-    return '<span class="seek-static">' + esc(seek) + '</span><span class="seek-rot" aria-hidden="true">' + esc(parts[0]) +
-      '<span class="rot">' + words.map(function (w, i) { return '<span class="rot-w' + (i ? "" : " is-on") + '">' + esc(w) + "</span>"; }).join("") + "</span>" + esc(parts[1] || "") + "</span>";
-  }
-  /* 簡介關鍵字：content.js 的 highlights 裡的詞，包成螢光筆劃記（第一次出現的那一處） */
-  function highlight(text) {
-    var out = esc(text), hs = (S.highlights && (S.highlights[L] || S.highlights.zh)) || [];
-    hs.forEach(function (h, i) { var e = esc(h); var k = out.indexOf(e); if (h && k >= 0) out = out.slice(0, k) + '<mark class="hl" style="--h:' + i + '">' + e + "</mark>" + out.slice(k + e.length); });
-    return out;
-  }
-
   /* 一個點是一票：把每場投票的票數畫成一顆顆圓點（canvas），第一場深藍、第二場紅。
      有動畫時，捲到才從第一票畫到最後一票；沒有動畫（減少動態效果、自動化瀏覽器）時直接畫滿。
      票數寫在旁邊的文字裡，canvas 只是圖，螢幕閱讀器不讀。 */

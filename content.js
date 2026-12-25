@@ -19,8 +19,6 @@
      home: false   只用在「關注領域」：首頁不出這張卡片，但經歷頁的段名與顏色照用
      points        條列說明（網站卡片不顯示，CV 和代表作會用）
      seeking       求職狀態（首頁、CV 抬頭、分享圖），留空就不顯示
-     seekingRotate 首頁求職那一行的輪播（{} 換成輪流出現的詞）
-     highlights    首頁簡介要劃螢光筆的詞
      stats         代表作的數字（捲到時累加）
      headline      身分一句（CV 抬頭、分享圖），寫學校科系這種不會因卸任失效的身分
      pageInfo      各分頁給搜尋引擎與分享預覽看的一句說明（不在畫面上）
@@ -62,12 +60,6 @@ window.SITE = {
     en: "Graduating June 2027; seeking staff roles in legislative offices, political parties and think tanks."
   },
 
-  /* 首頁求職那一行的輪播（只有網站用；CV 和分享圖照樣用上面的 seeking）：
-     text 裡的 {} 會換成 words 輪流出現。不要輪播就整段刪掉或 words 留空 []。 */
-  seekingRotate: {
-    text:  { zh: "2027 年 6 月畢業，尋找{}的幕僚工作。", en: "Graduating June 2027; seeking staff roles in {}." },
-    words: { zh: ["國會辦公室", "地方議會", "政黨", "智庫"], en: ["legislative offices", "city councils", "political parties", "think tanks"] }
-  },
 
   /* 身分一句：CV 抬頭與分享預覽圖用。寫不會因職務異動而失效的身分（學校科系），
      任何職務卸任都不用改這裡。留空 "" 就改用下面 roles 的第一個身分。 */
@@ -120,9 +112,6 @@ window.SITE = {
     zh: "國立政治大學政治學系學生，修讀哲學、政治學與經濟學專長。現任臺灣學生聯合會理事與下一代人本交通促進會副秘書長；曾任學生議會議長、國關中心研究計畫助理，參與陸委會與國科會的中共政治研究，並以參與式預算推動指南路的人本交通改善。",
     en: "Political science (PPE) student at NCCU; former Speaker of its Student Congress; board member, National Students' Union of Taiwan; former research assistant on CCP elite politics; won participatory-budget funding for safer streets."
   },
-
-  /* 簡介裡要用螢光筆劃記的詞（照順序劃，每個詞只劃第一次出現的地方；要和 summary 的字一模一樣） */
-  highlights: { zh: ["學生議會議長", "中共政治研究", "參與式預算"], en: [] },
 
   /* 專長（CV 抬頭＋給搜尋引擎的結構化資料）
      每一項都要在經歷或代表作找得到佐證，招募者才會信；和網站的三個關注領域對得上。

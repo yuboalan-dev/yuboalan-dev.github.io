@@ -3,14 +3,12 @@
    ---------------------------------------------------------
    site.js 畫好頁面之後才執行；樣式在 style.css 第 12 段。
      1. 路線隨捲動畫出：捲到哪，路線就走到哪一站
-     2. 首屏點陣水面：滑鼠推開圓點、點一下盪開漣漪（只在有滑鼠的桌機）
-     3. 站點預覽小卡：手機第一次點站點先打開小卡，再點一次才進經歷頁
-     4. 求職那一行：職缺類型輪播
-     5. 代表作、媒體的數字：捲到時從 0 累加
-     6. 簡介關鍵字：進畫面時螢光筆依序劃過
-     7. 頁尾掛繩識別證：可以拖著甩（只在寬螢幕）
+     2. 站點預覽小卡：手機第一次點站點先打開小卡，再點一次才進經歷頁
+     3. 代表作、媒體的數字：捲到時從 0 累加
+     4. 頁尾掛繩識別證：可以拖著甩（只在寬螢幕）
+   2026-12 拿掉首頁改版後用不到的舊效果：首屏點陣水面、求職輪播、簡介螢光筆。
    原則：只在訪客捲動、移動、點擊時才動。
-   ・系統設定「減少動態效果」時（<html> 沒有 .anim），第 3 項以外全部不做，內容照樣完整。
+   ・系統設定「減少動態效果」時（<html> 沒有 .anim），第 2 項以外全部不做，內容照樣完整。
    ・自動化瀏覽器（tools/build.mjs 預先產生網頁、tools/preview.mjs 拍前後對照）也不做，
      存下來的 HTML 與截圖才會是完整的靜態內容。
    ========================================================= */
@@ -24,7 +22,7 @@
   var route = document.querySelector(".route");
   var stations = route ? [].slice.call(route.querySelectorAll(".station")) : [];
 
-  /* ---------- 3. 站點預覽小卡（觸控）：不算動畫，減少動態效果時也要能用 ---------- */
+  /* ---------- 2. 站點預覽小卡（觸控）：不算動畫，減少動態效果時也要能用 ---------- */
   if (route && !fine) {
     route.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest(".station:not(.is-event) a");
@@ -73,85 +71,7 @@
     updateRoute();
   }
 
-  /* ---------- 2. 首屏點陣水面 ---------- */
-  var hero = document.querySelector(".hero");
-  if (hero && fine) {
-    var cv = document.createElement("canvas");
-    cv.className = "hero-dots"; cv.setAttribute("aria-hidden", "true");
-    hero.insertBefore(cv, hero.firstChild);
-    hero.classList.add("has-dots");
-    var ctx = cv.getContext("2d");
-    var G = 22, R = 110;               /* 點的間距（與 style.css 的點陣底紋相同）、滑鼠影響半徑 */
-    var dots = [], W = 0, H = 0, mx = -1e4, my = -1e4, ripples = [], running = false;
-    var cs = getComputedStyle(html);
-    var base = cs.getPropertyValue("--line").trim() || "#dcdce2";
-    var setupDots = function () {
-      var dpr = Math.min(2, window.devicePixelRatio || 1);
-      W = hero.clientWidth; H = hero.clientHeight;
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      dots = [];
-      var x0 = ((W / 2 - G / 2) % G + G) % G + G / 2;   /* 對齊 CSS 的 background-position: center top */
-      for (var y = G / 2; y < H; y += G) for (var x = x0 - G; x < W + G; x += G) dots.push({ x: x, y: y, dx: 0, dy: 0, vx: 0, vy: 0 });
-      draw(false);
-    };
-    var draw = function (animate) {
-      var now = performance.now(), moving = false;
-      ctx.clearRect(0, 0, W, H);
-      ripples = ripples.filter(function (r) { return now - r.t < 1500; });
-      for (var i = 0; i < dots.length; i++) {
-        var d = dots[i], tx0 = 0, ty0 = 0, near = 0;
-        var ex = d.x - mx, ey = d.y - my, dist = Math.sqrt(ex * ex + ey * ey);
-        if (dist < R && dist > 0.1) { near = 1 - dist / R; var f = near * near * 14; tx0 += ex / dist * f; ty0 += ey / dist * f; }
-        for (var k = 0; k < ripples.length; k++) {
-          var r = ripples[k], age = now - r.t, ring = age * 0.42;
-          var rx = d.x - r.x, ry = d.y - r.y, rd = Math.sqrt(rx * rx + ry * ry) || 1, band = Math.abs(rd - ring);
-          if (band < 26) { var amp = (1 - band / 26) * 7 * (1 - age / 1500); tx0 += rx / rd * amp; ty0 += ry / rd * amp; near = Math.max(near, amp / 9); }
-        }
-        if (animate) {
-          d.vx = (d.vx + (tx0 - d.dx) * 0.18) * 0.72; d.vy = (d.vy + (ty0 - d.dy) * 0.18) * 0.72;
-          d.dx += d.vx; d.dy += d.vy;
-          if (Math.abs(d.vx) + Math.abs(d.vy) > 0.02) moving = true;
-        }
-        ctx.beginPath();
-        ctx.arc(d.x + d.dx, d.y + d.dy, 1.3 + near * 1.1, 0, 6.2832);
-        ctx.fillStyle = near > 0.04 ? "rgba(43, 58, 140, " + (0.25 + near * 0.55).toFixed(2) + ")" : base;
-        ctx.fill();
-      }
-      return moving || ripples.length > 0;
-    };
-    var loop = function () { if (draw(true)) raf(loop); else running = false; };
-    var kick = function () { if (!running) { running = true; raf(loop); } };
-    var pos = function (e) { var r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
-    hero.addEventListener("pointermove", function (e) { pos(e); kick(); });
-    hero.addEventListener("pointerleave", function () { mx = my = -1e4; kick(); });
-    hero.addEventListener("pointerdown", function (e) { pos(e); ripples.push({ x: mx, y: my, t: performance.now() }); kick(); });
-    var resizeTimer;
-    window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(setupDots, 150); });
-    setupDots();
-  }
-
-  /* ---------- 4. 求職那一行：職缺類型輪播 ---------- */
-  [].forEach.call(document.querySelectorAll(".rot"), function (rot) {
-    var ws = rot.querySelectorAll(".rot-w");
-    if (ws.length < 2) return;
-    var i = 0;
-    var fit = function () { rot.style.width = ws[i].offsetWidth + "px"; };
-    fit();
-    setInterval(function () {
-      if (document.hidden) return;
-      var cur = ws[i];
-      i = (i + 1) % ws.length;
-      cur.classList.remove("is-on"); cur.classList.add("is-out");
-      ws[i].classList.remove("is-out"); ws[i].classList.add("is-on");
-      fit();
-      setTimeout(function () { cur.classList.remove("is-out"); }, 500);
-    }, 2600);
-  });
-
-  /* ---------- 5. 數字從 0 累加 / 6. 螢光筆 ---------- */
-  var summary = document.querySelector(".hero .summary");
-  if (summary && summary.querySelector("mark.hl")) summary.classList.add("hl-ready");
+  /* ---------- 3. 數字從 0 累加 ---------- */
   var counts = [].slice.call(document.querySelectorAll(".count[data-count-to]"));
   counts.forEach(function (el) { el.textContent = "0"; });
   var countUp = function (el) {
@@ -167,18 +87,16 @@
     var seen = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
-        if (e.target.classList.contains("count")) countUp(e.target); else e.target.classList.add("is-lit");
+        countUp(e.target);
         seen.unobserve(e.target);
       });
     }, { rootMargin: "0px 0px -12% 0px" });
     counts.forEach(function (el) { seen.observe(el); });
-    if (summary && summary.classList.contains("hl-ready")) seen.observe(summary);
   } else {
     counts.forEach(function (el) { el.textContent = (+el.getAttribute("data-count-to") || 0).toLocaleString("en-US"); });
-    if (summary) summary.classList.add("is-lit");
   }
 
-  /* ---------- 7. 頁尾掛繩識別證 ---------- */
+  /* ---------- 4. 頁尾掛繩識別證 ---------- */
   var footWrap = document.querySelector("footer.contact .wrap");
   if (footWrap && S) {
     var rig = document.createElement("div");

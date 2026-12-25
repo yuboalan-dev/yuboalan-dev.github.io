@@ -70,7 +70,7 @@
 | `cv.html` | 產生正式 CV 的工具（A4、可勾選選項、列印存 PDF）；網站不連結，正式 CV 是建置產生的 PDF | AI |
 | `src/style.css` | 樣式；顏色、尺寸等參數只在第 0 段 | AI |
 | `src/common.js` | 共用工具、語言切換、社群圖示 | AI |
-| `src/motion.js` | 互動效果（路線隨捲動畫出、首屏點陣水面、站點預覽小卡、求職輪播、數字累加、螢光筆、頁尾識別證）；減少動態效果與自動化瀏覽器時不執行，樣式在 `src/style.css` 第 12 段 | AI |
+| `src/motion.js` | 互動效果（路線隨捲動畫出、站點預覽小卡、數字累加、頁尾識別證）；減少動態效果與自動化瀏覽器時不執行，樣式在 `src/style.css` 第 12 段 | AI |
 | `tools/build.mjs` | 建置：預先產生各分頁 HTML（給搜尋引擎與社群預覽）、資源網址加內容版本號（`?v=雜湊`，避免讀者瀏覽器拿到舊檔）、產生 CV PDF（`cv/yuboan-cv-zh.pdf`；英文版開關打開時另有 `cv/alan-yu-cv-en.pdf`）、檢查 CV 頁數、依 `tools/og.html` 產生分享圖 `assets/og.jpg` | AI |
 | `tools/check.mjs` | 公開前檢查：個資樣式、圖片 EXIF、不該放的檔案類型；沒過就不建置、不發布。誤判時寫進檔案裡的 `ALLOW` | AI |
 | `package.json`、`package-lock.json` | 建置工具的版本（Playwright、pngjs）；網站本身不需要安裝。要升版只改這裡 | AI（Dependabot 每月會自動開 PR） |
