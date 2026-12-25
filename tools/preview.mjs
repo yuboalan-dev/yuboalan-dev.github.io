@@ -81,7 +81,7 @@ function siteData(site) {
 /* 陣列裡的一筆用它自己的名稱當標籤（例如組織名），新增一筆在最上面時才不會整串都被當成「改了」 */
 function labelOf(x) {
   if (x == null || typeof x !== "object") return null;
-  for (const k of ["org", "title", "role", "name", "label", "text", "outlet", "show"]) {
+  for (const k of ["org", "title", "name", "role", "label", "text", "outlet", "show"]) {   /* name 在 role 前：社會參與的身分（講師、講者）常重複，活動名稱才分得出是哪一筆 */
     const v = x[k];
     if (typeof v === "string" && v) return v;
     if (v && typeof v === "object" && typeof v.zh === "string" && v.zh) return v.zh;
@@ -115,9 +115,11 @@ function diff(a, b, trail) {
     const key = (x, i) => labelOf(x) ?? `第 ${i + 1} 筆`;
     const ka = a.map(key), kb = b.map(key);
     const unique = new Set(ka).size === ka.length && new Set(kb).size === kb.length;
-    if (!unique) { const n = Math.max(a.length, b.length); for (let i = 0; i < n; i++) diff(a[i], b[i], [...trail, `第 ${i + 1} 筆`]); return; }
-    for (let i = 0; i < b.length; i++) diff(a[ka.indexOf(kb[i])], b[i], [...trail, kb[i]]);
-    for (let i = 0; i < a.length; i++) if (!kb.includes(ka[i])) diff(a[i], undefined, [...trail, ka[i]]);
+    const labeled = a.concat(b).every(x => labelOf(x) != null);   /* 字串清單（條列說明等）沒有標籤，改用錨點比 */
+    if (!unique || !labeled) return diffByAlign(a, b, trail);
+    for (let i = 0; i < b.length; i++) if (ka.includes(kb[i])) diff(a[ka.indexOf(kb[i])], b[i], [...trail, kb[i]]);
+    /* 名稱改了的那一筆配不上：用內容相似度找回來，列成「修改」而不是一刪一增 */
+    pairLeftovers(a, b, a.map((_, i) => i).filter(i => !kb.includes(ka[i])), b.map((_, i) => i).filter(i => !ka.includes(kb[i])), (x, i) => key(x, i), trail, false);
     if (ka.filter(k => kb.includes(k)).join("\n") !== kb.filter(k => ka.includes(k)).join("\n"))
       changes.push({ kind: "順序", where, text: "排列順序改了" });
     return;
@@ -132,6 +134,57 @@ function diff(a, b, trail) {
     return;
   }
   changes.push({ kind: "修改", where, text: `${show(a)} → ${show(b)}` });
+}
+/* 標籤有重複、不能用名稱配對時：先找出前後一字不差的那幾筆（最長共同子序列）當錨點，
+   錨點之間剩下的才配對比較；所以在清單中間新增一筆，只會列出那一筆「新增」，
+   不會把後面每一筆都列成「第 N 筆被修改」（Issue #48） */
+function diffByAlign(a, b, trail) {
+  const sa = a.map(x => JSON.stringify(x)), sb = b.map(x => JSON.stringify(x));
+  const n = a.length, m = b.length;
+  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i][j] = sa[i] === sb[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const anchors = [];
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (sa[i] === sb[j]) { anchors.push([i, j]); i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  anchors.push([n, m]);
+  /* 同一個名稱出現不只一次時，後面加上它在清單裡是第幾筆（新增、修改看新清單，刪除看舊清單） */
+  const count = {};
+  for (const x of a.concat(b)) { const l = labelOf(x); if (l) count[l] = (count[l] || 0) + 1; }
+  const name = (x, i) => { const l = labelOf(x); return l ? (count[l] > 2 ? `${l}（第 ${i + 1} 筆）` : l) : `第 ${i + 1} 筆`; };
+  let pi = 0, pj = 0;
+  for (const [ei, ej] of anchors) {
+    const ia = [], ib = [];
+    for (let k = pi; k < ei; k++) ia.push(k);
+    for (let k = pj; k < ej; k++) ib.push(k);
+    pairLeftovers(a, b, ia, ib, name, trail, true);
+    pi = ei + 1; pj = ej + 1;
+  }
+}
+/* 兩筆內容有多像（0～1）：兩邊 JSON 文字的「相鄰兩字」有多少重疊 */
+function similarity(x, y) {
+  const grams = s => { const m = new Map(); for (let i = 0; i < s.length - 1; i++) { const g = s.slice(i, i + 2); m.set(g, (m.get(g) || 0) + 1); } return m; };
+  const sx = JSON.stringify(x), sy = JSON.stringify(y), gx = grams(sx), gy = grams(sy);
+  let hit = 0;
+  for (const [g, c] of gx) hit += Math.min(c, gy.get(g) || 0);
+  return (sx.length + sy.length - 2) > 0 ? 2 * hit / (sx.length + sy.length - 2) : 1;
+}
+/* 沒配上的舊筆（ia）與新筆（ib）：最像的先配成一對，算同一筆「修改」（相似度要過一半）；
+   byPos 為真時（錨點之間，位置有意義），剩下的舊筆、新筆數量一樣就照順序配對；其餘是新增或刪除 */
+function pairLeftovers(a, b, ia, ib, name, trail, byPos) {
+  const cand = [];
+  for (const i of ia) for (const j of ib) { const s = similarity(a[i], b[j]); if (s >= 0.5) cand.push([s, i, j]); }
+  cand.sort((p, q) => q[0] - p[0]);
+  const ua = new Set(), ub = new Set(), pairs = [];
+  for (const [, i, j] of cand) if (!ua.has(i) && !ub.has(j)) { ua.add(i); ub.add(j); pairs.push([i, j]); }
+  const ra = ia.filter(i => !ua.has(i)), rb = ib.filter(j => !ub.has(j));
+  if (byPos && ra.length === rb.length) { ra.forEach((i, k) => pairs.push([i, rb[k]])); ra.length = rb.length = 0; }
+  pairs.sort((p, q) => p[1] - q[1]);
+  for (const [i, j] of pairs) diff(a[i], b[j], [...trail, name(b[j], j)]);
+  for (const j of rb) diff(undefined, b[j], [...trail, name(b[j], j)]);
+  for (const i of ra) diff(a[i], undefined, [...trail, name(a[i], i)]);
 }
 function summarize(v) {
   if (v == null || typeof v !== "object") return show(v);
