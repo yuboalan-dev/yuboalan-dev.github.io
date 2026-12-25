@@ -449,9 +449,9 @@ window.SITE = {
   mediaList: "summary",
 
   media: [
-    { kind: "news", featured: true, outlet: "ABC News", date: "2024",
+    { kind: "news", featured: true, outlet: "ABC News", date: "2024-01",
       title: { zh: "台灣選民：沒有人想要戰爭", en: "Taiwan’s voters: ‘Nobody wants war’" }, id: "lfQg3_ChrEM" },
-    { kind: "news", featured: true, outlet: { zh: "美國之音", en: "Voice of America" }, date: "2024",
+    { kind: "news", featured: true, outlet: { zh: "美國之音", en: "Voice of America" }, date: "2024-05",
       title: { zh: "習近平在台灣立法院佔據橋頭堡了嗎？", en: "Has Xi gained a foothold in Taiwan’s legislature?" }, id: "KfLoCbna1nk" },
     { kind: "news", featured: true, outlet: { zh: "華視新聞", en: "CTS News" }, date: "2025-05-05",
       title: { zh: "政大行穿道人車爭道　學生自發導護爭經費", en: "NCCU students volunteer as crossing guards" }, id: "9rRAOUwd23w" },
