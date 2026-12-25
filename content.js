@@ -43,7 +43,7 @@
 
 window.SITE = {
 
-  updated: "2026-11-23",
+  updated: "2026-12-25",
 
   /* 英文版開關：false＝網站和 CV 只有中文（頁首不顯示 EN 按鈕、不產生英文 CV）。
      英文內容（各處的 en）照樣留著，英文校對完改成 true 就恢復。 */
@@ -117,7 +117,7 @@ window.SITE = {
 
   /* 自我介紹（網站上方與 CV 簡介共用）【待確認】 */
   summary: {
-    zh: "國立政治大學政治學系學生，修讀哲學、政治學與經濟學專長。現任臺灣學生聯合會理事與下一代人本交通促進會副秘書長；曾任學生議會議長、國關中心研究計畫助理，參與陸委會與國科會的中共政治研究，並以參與式預算推動指南路的人本交通改善。",
+    zh: "國立政治大學政治學系學生，修讀哲學、政治學與經濟學專長。現任臺灣學生聯合會理事與下一代人本交通促進會副秘書長；曾任政大學生議會議長、國關中心研究計畫助理，參與陸委會與國科會的中共政治研究，並以參與式預算推動指南路的人本交通改善。",
     en: "Political science (PPE) student at NCCU; former Speaker of its Student Congress; board member, National Students' Union of Taiwan; former research assistant on CCP elite politics; won participatory-budget funding for safer streets."
   },
 
@@ -311,8 +311,8 @@ window.SITE = {
         name: { zh: "國立政治大學國際關係研究中心「政治大學夏令研習營」", en: "NCCU Summer Institute" },
         role: { zh: "副召集人", en: "Deputy Convener" }, period: "2024.08" },
       { kind: "training", line: "research",
-        name: { zh: "政治系課程赴日研究交流（明治大學、早稻田大學）", en: "" },
-        full: { zh: "政治學系課程「金融政策的政經分析：數位貨幣與培養理財素養的台日比較」日本明治大學研究成果發表、早稻田大學交流工作坊；小組研究「日本半導體產業人才培育政策」", en: "" },
+        name: { zh: "國立政治大學政治學系「金融政策的政經分析：數位貨幣與培養理財素養的台日比較」", en: "" },
+        full: { zh: "國立政治大學政治學系課程「金融政策的政經分析：數位貨幣與培養理財素養的台日比較」日本明治大學研究成果發表、早稻田大學交流工作坊；小組研究「日本半導體產業人才培育政策」", en: "" },
         role: { zh: "學員", en: "" }, period: "2025.05" },
       { kind: "training", line: "",
         name: { zh: "教育部青年發展署「公共事務人才培力基礎入門課程」", en: "Public Affairs Talent Foundation Course, Youth Development Administration" },
@@ -399,27 +399,27 @@ window.SITE = {
       text:  { zh: "從路口導護與參與式預算提案出發，推動西側門行人號誌、公車停靠區及部分標線改善，持續追蹤整體人行道規劃。",
                en: "From crossing advocacy and participatory-budget proposals to pedestrian signals, bus-stop markings and partial street improvements; broader sidewalk planning continues." },
       steps: [
-        { zh: "政大行穿道人車爭道，學生自發導護（華視新聞報導）", en: "Students volunteer as crossing guards at the campus gate (CTS News)" },
-        { zh: "成立指南路交通改善小組，擔任召集人", en: "Founded and convened the Zhinan Road task force" },
-        { zh: "2025年臺北市參與式預算「指南路二段周遭交通改善計劃」以 5,827 票通過", en: "2025 Zhinan Road participatory-budget proposal adopted" },
-        { zh: "2025年國土署「街道醫生」政大周邊九個路段共 4,016 票，指南路二段獲選全國優先改善路段", en: "" },
-        { zh: "2025年與政大永續發展辦公室合辦「永續之路－指南溪與指南路走讀工作坊」", en: "" },
-        { zh: "2025年代表小組參與國土署「人本街道校園推展聯盟」MOU簽署活動", en: "" },
-        { zh: "2026年「政大至萬興國小周邊交通改善計畫」參與第一階段審議", en: "2026 NCCU–Wanxing Elementary proposal entered first-stage deliberation" },
+        { zh: "2025 年成立指南路交通改善小組，擔任召集人", en: "Founded and convened the Zhinan Road task force" },
+        { zh: "2025 年政大行穿道人車爭道，學生自發導護（華視新聞報導）", en: "Students volunteer as crossing guards at the campus gate (CTS News)" },
+        { zh: "2025 年臺北市參與式預算「指南路二段周遭交通改善計劃」以 5,827 票通過", en: "2025 Zhinan Road participatory-budget proposal adopted" },
+        { zh: "2025 年國土署「街道醫生」政大周邊九個路段共 4,016 票，指南路二段獲選全國優先改善路段", en: "" },
+        { zh: "2025 年與政大永續發展辦公室合辦「永續之路－指南溪與指南路走讀工作坊」", en: "" },
+        { zh: "2025 年代表小組參與國土署「人本街道校園推展聯盟」合作備忘錄簽署活動", en: "" },
+        { zh: "2026 年「政大至萬興國小周邊交通改善計畫」參與第一階段審議", en: "2026 NCCU–Wanxing Elementary proposal entered first-stage deliberation" },
         { zh: "西側門號誌、公車停靠區與部分標線完成改善；人行道整體規劃持續推進", en: "Pedestrian signals, bus-stop zone and selected markings completed; broader sidewalk planning continues" }
       ],
       links: [
         { label: { zh: "華視新聞報導", en: "CTS News report" }, url: "https://www.youtube.com/watch?v=9rRAOUwd23w" },
         { label: { zh: "政大：人本街道校園聯盟合作報導", en: "" }, url: "https://www.nccu.edu.tw/p/406-1000-20731,r134.php?Lang=zh-tw" },
         { label: { zh: "參與式預算提案頁", en: "Proposal page" }, url: "https://taipei.join.gov.tw/pb/proposal/detail/976fc32f-0556-45b2-bf56-fd3e64851789" },
-        { label: { zh: "工程地區說明會", en: "Public works briefing" }, url: "https://nco.gov.taipei/News_Content.aspx?n=F36AA8E9D896DF42&sms=59AD6E6606F6002F&s=EEC0122512A38BD8" },
+        { label: { zh: "《事事報》報導", en: "NCCU Newslab report" }, url: "https://newslab.nccu.edu.tw/PageDocAll/Detail?fid=10777&id=36089" },
         { label: { zh: "論壇成果海報", en: "Forum poster" }, url: "https://twxdb.org/2026-forum/" }
       ],
       /* 數字：網站上捲到時從 0 累加（num 只能寫數字） */
       stats: [
         { num: 9843, unit: { zh: "票", en: "votes" }, label: { zh: "兩場公開投票合計（臺北市參與式預算 5,827 票＋國土署街道醫生 4,016 票）", en: "Votes across two public ballots" } },
         { num: 498, unit: { zh: "萬元", en: "×10k NTD" }, label: { zh: "爭取改善與規劃經費（市府 117 萬＋國土署 381 萬）", en: "Funding secured for works and planning" } },
-        { num: 2, unit: { zh: "案", en: "" }, label: { zh: "文山區兩件提案（2025通過；2026參與首階段審議）", en: "Two Wenshan proposals at different deliberation stages" } }
+        { num: 2, unit: { zh: "案", en: "" }, label: { zh: "文山區兩件提案（2025 年通過；2026 年參與首階段審議）", en: "Two Wenshan proposals at different deliberation stages" } }
       ],
       /* 作品圖：放在 assets/work/，網站上顯示縮圖，點開看原圖 */
       image: { src: "assets/work/zhinan-poster.webp",
@@ -449,9 +449,9 @@ window.SITE = {
   mediaList: "summary",
 
   media: [
-    { kind: "news", featured: true, outlet: "ABC News", date: "2024",
+    { kind: "news", featured: true, outlet: "ABC News", date: "2024-01",
       title: { zh: "台灣選民：沒有人想要戰爭", en: "Taiwan’s voters: ‘Nobody wants war’" }, id: "lfQg3_ChrEM" },
-    { kind: "news", featured: true, outlet: { zh: "美國之音", en: "Voice of America" }, date: "2024",
+    { kind: "news", featured: true, outlet: { zh: "美國之音", en: "Voice of America" }, date: "2024-05",
       title: { zh: "習近平在台灣立法院佔據橋頭堡了嗎？", en: "Has Xi gained a foothold in Taiwan’s legislature?" }, id: "KfLoCbna1nk" },
     { kind: "news", featured: true, outlet: { zh: "華視新聞", en: "CTS News" }, date: "2025-05-05",
       title: { zh: "政大行穿道人車爭道　學生自發導護爭經費", en: "NCCU students volunteer as crossing guards" }, id: "9rRAOUwd23w" },
