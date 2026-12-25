@@ -645,12 +645,7 @@ main > .block:first-child { border-top: 0; }
 .route.is-scroll .station.is-front .dot::after { animation: ripple 1s ease-out; }
 @media (max-width: 640px) { .route.is-scroll .station .seg { transform: scaleY(0); } }
 
-/* 12-2. 首屏點陣水面：motion.js 用 canvas 畫點陣，取代 CSS 點陣底紋（只在桌機、有滑鼠時） */
-.hero-dots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.hero.has-dots { background-image: none; }
-.hero > .wrap { position: relative; z-index: 1; }
-
-/* 12-3. 站點預覽小卡：滑過（手機點一下）出現 */
+/* 12-2. 站點預覽小卡：滑過（手機點一下）出現 */
 .stop-card {
     position: absolute; left: -10px; bottom: calc(100% + 12px); z-index: 6; width: 268px;
     display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; text-align: left;
@@ -673,28 +668,14 @@ main > .block:first-child { border-top: 0; }
     .stop-card, .stop-card.is-flip { left: 30px; right: auto; bottom: auto; top: calc(100% + 2px); width: min(280px, calc(100vw - 90px)); }
 }
 
-/* 12-4. 求職那一行：職缺類型輪播 */
-.seek-rot { display: none; }
-.anim .seek-rot { display: inline; }
-.anim .seek-static { display: none; }   /* seek-static 只在有輪播時才會出現 */
-.rot { display: inline-grid; vertical-align: bottom; overflow: hidden; justify-items: start; transition: width .45s cubic-bezier(.2, .7, .2, 1); color: var(--navy); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 6px; }
-.rot-w { grid-area: 1 / 1; white-space: nowrap; opacity: 0; transform: translateY(70%); transition: transform .45s cubic-bezier(.2, .7, .2, 1), opacity .35s ease; }
-.rot-w.is-on { opacity: 1; transform: none; }
-.rot-w.is-out { opacity: 0; transform: translateY(-70%); }
-
-/* 12-5. 代表作數字：捲到時從 0 累加（motion.js） */
+/* 12-3. 代表作數字：捲到時從 0 累加（motion.js） */
 .work-stats { display: flex; flex-wrap: wrap; gap: 14px 32px; margin: 18px 0 0; }
 .work-stats div { display: flex; flex-direction: column; }
 .work-stats dt { font-family: var(--round); font-size: var(--fs-xl); font-weight: 700; color: var(--c, var(--navy)); line-height: 1.05; font-variant-numeric: tabular-nums; }
 .work-stats dt small { font-size: var(--fs-s); font-weight: 700; color: var(--navy); margin-left: 4px; }
 .work-stats dd { margin: 4px 0 0; font-size: var(--fs-s); color: var(--muted); max-width: 17em; line-height: 1.5; }
 
-/* 12-6. 簡介關鍵字螢光筆：motion.js 加 hl-ready 後先藏起來，進畫面（is-lit）依序劃過 */
-mark.hl { color: inherit; background: linear-gradient(transparent 56%, rgba(230, 0, 18, .16) 56%) no-repeat 0 0 / 100% 100%; padding: 0 .08em; }
-.summary.hl-ready mark.hl { background-size: 0% 100%; transition: background-size .8s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(.6s + var(--h, 0) * .45s); }
-.summary.hl-ready.is-lit mark.hl { background-size: 100% 100%; }
-
-/* 12-7. 頁尾掛繩識別證（只在寬螢幕；motion.js 加上去並負責甩動） */
+/* 12-4. 頁尾掛繩識別證（只在寬螢幕；motion.js 加上去並負責甩動） */
 .contact .wrap { position: relative; }
 .badge-rig { position: absolute; top: 0; right: var(--gutter); width: 200px; height: 330px; pointer-events: none; }
 .badge-swing { position: absolute; inset: 0; transform-origin: 50% 0; will-change: transform; }
