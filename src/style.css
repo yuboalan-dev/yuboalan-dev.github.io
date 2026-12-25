@@ -134,23 +134,6 @@ img { display: block; max-width: 100%; }
 /* =========================================
    2. 首屏：大名＋圓形照片＋職涯路線圖
    ========================================= */
-.hero {
-    position: relative; padding: clamp(40px, 6vw, 80px) 0 clamp(36px, 5vw, 64px);
-    /* 點陣底紋：像方格點陣紙 */
-    background-image: radial-gradient(circle, var(--line) 1.2px, transparent 1.4px);
-    background-size: 22px 22px; background-position: center top;
-}
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px clamp(32px, 5vw, 72px); align-items: center; }
-.hero-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; }
-.hero-name h1 { font-size: clamp(56px, 8.4vw, 104px); font-weight: 900; line-height: 1.05; color: var(--navy); letter-spacing: .04em; }
-/* 名字最後一個字後面的紅點，像句點，也像「現在位置」 */
-.hero-name h1::after {
-    content: ""; display: inline-block; width: .2em; height: .2em; border-radius: 50%;
-    background: var(--accent); margin-left: .08em; vertical-align: baseline;
-}
-.hero-name .en { font-size: clamp(18px, 2vw, 24px); font-weight: 700; color: var(--muted); }
-html[lang="en"] .hero-name h1 { letter-spacing: 0; }
-.intro { display: flex; flex-direction: column; gap: 22px; margin-top: 24px; max-width: 38em; }
 .tagline { font-size: var(--fs-l); font-weight: 700; color: var(--navy); line-height: 1.6; }
 /* 求職狀態：簡介上方一行，紅點＝現在 */
 .seeking { display: flex; align-items: baseline; gap: 10px; font-size: var(--fs-m); font-weight: 700; color: var(--navy); line-height: 1.6; }
@@ -160,15 +143,6 @@ html[lang="en"] .hero-name h1 { letter-spacing: 0; }
 .roles li { display: flex; align-items: center; gap: 12px; font-size: var(--fs-s); }
 .roles .org { color: var(--text); }
 .roles .role { color: var(--navy); font-weight: 700; }
-
-/* 圓形照片，外圈一道紅色細環＝「現在位置」 */
-.photo {
-    width: clamp(220px, 26vw, 320px); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
-    background: var(--wash); box-shadow: 0 0 0 6px #fff, 0 0 0 9px var(--accent);
-    justify-self: end;
-}
-.photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
-.photo-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 96px; color: var(--line); }
 
 /* 職涯路線圖：一條線、依年份排列的站點 */
 .route { margin-top: 4px; }
@@ -210,10 +184,6 @@ html[lang="en"] .hero-name h1 { letter-spacing: 0; }
 .station.is-event .dot { --dot: 12px; border-width: 3px; margin: 5px 0 5px 5px; }
 .station.is-event .n { font-size: var(--fs-xs); font-weight: 500; color: var(--text); }
 
-@media (max-width: 860px) {
-    .hero-grid { grid-template-columns: 1fr; }
-    .photo { grid-row: 1; justify-self: start; width: clamp(160px, 44vw, 220px); margin-left: 9px; }
-}
 /* 窄螢幕：路線改直的 */
 @media (max-width: 640px) {
     .route-track { flex-direction: column; }
@@ -304,7 +274,6 @@ main > .block:first-child { border-top: 0; }
 .exp-title { display: flex; align-items: center; gap: 10px; font-size: var(--fs-l); font-weight: 700; color: var(--navy); margin-bottom: 14px; }
 /* 段名前的圓點＝這一段的路線色（學歷、其他是灰色） */
 .exp-title::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--c, var(--line-none)); flex-shrink: 0; }
-.exp-group.is-folded:not(.show-all) .exp-list::before { display: none; }
 .exp-list { list-style: none; padding: 0; position: relative; }
 .exp-list::before { content: ""; position: absolute; left: 21px; top: 24px; bottom: 24px; width: 2px;
     background: radial-gradient(circle, var(--line) 1.8px, transparent 2.3px) 50% 0 / 100% 10px repeat-y; width: 6px; margin-left: -2px; }
@@ -339,7 +308,6 @@ main > .block:first-child { border-top: 0; }
 .exp-role-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 14px; }
 .role-name { font-size: var(--fs-s); color: var(--text); font-weight: 500; }
 .item-main { font-weight: 700; color: var(--navy); font-size: var(--fs-m); line-height: 1.5; }
-.item-sub { font-size: var(--fs-s); color: var(--muted); white-space: pre-line; margin-top: 2px; }
 /* 手機：職稱太擠時，期間改放到下一行，職稱不再被擠成三行 */
 @media (max-width: 480px) {
     .exp-role-head { grid-template-columns: minmax(0, 1fr); }
@@ -397,18 +365,6 @@ main > .block:first-child { border-top: 0; }
    5. 近況
    ========================================= */
 /* 近況已整合進首頁路線圖（小站），樣式在第 2 段 */
-
-
-/* =========================================
-   6. 關注領域：三條路線
-   ========================================= */
-.focus { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 36px clamp(24px, 3vw, 44px); }
-.focus-item { position: relative; padding-top: 30px; }
-.focus-item::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: var(--track); border-radius: 2px;
-    background: radial-gradient(circle, var(--c) 2.4px, transparent 2.9px) 0 50% / 11px 100% repeat-x; height: 6px; top: 6px; }
-.focus-item::after { content: ""; position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--c); }
-.focus-item h3 { font-size: var(--fs-l); font-weight: 700; color: var(--navy); margin-bottom: 10px; }
-.focus-item p { font-size: var(--fs-s); line-height: 1.9; }
 
 
 /* =========================================
@@ -559,18 +515,12 @@ main > .block:first-child { border-top: 0; }
 @media (max-width: 640px) { .anim .station .seg { animation-name: draw-y; } }
 
 
-/* 照片紅環：載入時像水面一樣擴開 */
-.anim .photo { animation: ring-in 1.1s cubic-bezier(.2, .7, .2, 1) .1s both; }
-@keyframes ring-in { from { box-shadow: 0 0 0 0 #fff, 0 0 0 0 var(--accent); transform: scale(.94); } to { box-shadow: 0 0 0 6px #fff, 0 0 0 9px var(--accent); transform: none; } }
-
 /* 捲動到才浮現：整塊輕輕升起 */
 .anim [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--i, 0) * 70ms); }
 .anim [data-reveal].is-in { opacity: 1; transform: none; }
-/* 區塊標題的紅點、經歷圓章、關注領域的站點：滴下來 */
+/* 區塊標題的紅點、經歷圓章：滴下來 */
 .anim .block-head[data-reveal].is-in::before,
-.anim .exp-item.is-in .org-mark,
-.anim .focus-item.is-in::after { animation: drop var(--drop-dur) cubic-bezier(.33, 0, .2, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }
-.anim .focus-item.is-in::before { transform-origin: left center; animation: draw .7s ease-out .35s both; }
+.anim .exp-item.is-in .org-mark { animation: drop var(--drop-dur) cubic-bezier(.33, 0, .2, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }
 /* 媒體：一集一顆，依序滴出來 */
 .anim .ep-dots[data-reveal] { transform: none; }
 .anim .ep-dots i { opacity: 0; }
